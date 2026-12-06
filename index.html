@@ -154,12 +154,24 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0}
 button,a,input,textarea,select{touch-action:manipulation}
 /* 时间戳：每段最后一条下方，淡淡小小 */
 .r.ls{position:relative;margin-bottom:20px}
-.ts{position:absolute;bottom:-16px;font-size:10.5px;line-height:1;color:#c4c4c4;letter-spacing:.2px;pointer-events:none}
+.ts{position:absolute;bottom:-5px;font-size:10px;line-height:1;color:#c4c4c4;letter-spacing:.2px;pointer-events:none}
 .r.me .ts{right:44px}.r.ta .ts{left:44px}
 .dc{max-height:86vh;overflow:auto}
 /* 字卡库 · 抉择题 */
 .ltab{display:flex;gap:6px;margin:4px 16px 12px;padding:4px;background:#f3f3f3;border-radius:16px}.ltab button{flex:1;padding:8px;border-radius:12px;font-size:14px;color:#888}.ltab .on{background:#fff;color:#000;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .pq{font-size:15px;word-break:break-word}.pm{display:block;color:#999;font-size:12px;margin-top:3px;line-height:1.4}
+
+/* 装扮页 */
+.dress-note{font-size:12px;color:#999;padding:12px 18px 4px;line-height:1.6}
+.dress-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:.5px solid #eee}
+.dress-row:last-child{border:0}.dress-row label{font-size:14px;color:#222;flex:1}
+.dress-row input[type=color]{width:44px;height:34px;padding:2px;border:1px solid #e5e5e5;border-radius:10px;background:#fff}
+.dress-row select,.dress-row input[type=range]{max-width:54%;accent-color:#000}
+.dress-preview{display:flex;flex-direction:column;gap:10px;padding:16px;margin:12px;background:#f7f7f7;border-radius:18px}
+.dress-preview .r{margin:0;display:flex}.dress-preview .r.me{justify-content:flex-end}.dress-preview .r.ta{justify-content:flex-start}.dress-preview .bb{max-width:80%;word-break:break-word}
+.dress-area{display:block;width:calc(100% - 32px);margin:8px 16px 14px;min-height:132px;padding:12px;border:1px solid #e8e8e8;border-radius:14px;background:#f7f7f7;color:#111;font:12px/1.6 ui-monospace,monospace;resize:vertical}
+.dress-action{display:flex;gap:8px;padding:0 16px 14px}.dress-action button{flex:1;padding:11px;border-radius:14px;background:#f1f1f1;font-size:13px}.dress-action .primary{background:#000;color:#fff}
+.dress-font{padding:12px 16px;color:#888;font-size:12px;line-height:1.6}
 </style></head><body>
 <div id="app">
 <div class="hd"><div class="hc"><span class="ha" id="ha1"></span><span class="ha" id="ha2"></span><div class="hn"><b id="ttl"></b><small id="tid"></small></div></div><button class="mr" id="more" aria-label="更多"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="14" cy="14" r="11.5"/><circle cx="9" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="14" cy="14" r="1.2" fill="currentColor" stroke="none"/><circle cx="19" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg></button></div>
@@ -176,13 +188,14 @@ button,a,input,textarea,select{touch-action:manipulation}
 <div class="pg" id="pgXi"><div class="ph"><button class="bk">‹</button>转账</div><div class="pb xpg" id="bXi"></div></div>
 <div class="pg" id="pgXd"><div class="ph"><button class="bk">‹</button></div><div class="pb" id="bXd"></div></div>
 <div class="pg" id="pgSet"><div class="ph"><button class="bk">‹</button>回复设置</div><div class="pb" id="bSet"></div></div>
+<div class="pg" id="pgDress"><div class="ph"><button class="bk">‹</button>装扮</div><div class="pb" id="bDress"></div></div>
 <div class="pg" id="pgLib"><div class="ph"><button class="bk">‹</button>字卡库</div><div class="pb" id="bLib"></div></div>
 <div id="mm"><div id="mmc"></div></div><div id="dl"></div><div id="vw"><img alt=""></div><div id="toast"></div><input type="file" id="fi" accept="image/*" hidden>
 <script>
 const _rd=render;render=function(s){_rd(s);joinB();stamps()};
 // 禁止 iOS 双击/手势缩放，保留正常滚动与输入
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
-function stamps(){if(D.cfg.tsOn===false)return;const rs=[...document.getElementById('list').children];rs.forEach((e,i)=>{if(!e.classList.contains('r'))return;const nx=rs[i+1];if(nx&&nx.classList.contains('r')&&nx.classList.contains('me')===e.classList.contains('me'))return;const m=D.msgs[+e.dataset.i];if(!m)return;const d=new Date(m.t),t=document.createElement('span');t.className='ts';t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');e.classList.add('ls');e.append(t);const b=e.children[1],me=e.classList.contains('me'),place=()=>{const er=e.getBoundingClientRect(),br=b.getBoundingClientRect(),tr=t.getBoundingClientRect(),gap=5;t.style.left=(me?Math.max(0,br.left-er.left-tr.width-gap):Math.min(e.clientWidth-tr.width,br.right-er.left+gap))+'px';t.style.right='auto'};place();if(b.tagName==='IMG')b.addEventListener('load',place);if(b.querySelectorAll)b.querySelectorAll('img').forEach(im=>im.addEventListener('load',place))})}
+function stamps(){if(D.cfg.tsOn===false)return;const rs=[...document.getElementById('list').children];rs.forEach((e,i)=>{if(!e.classList.contains('r'))return;const nx=rs[i+1];if(nx&&nx.classList.contains('r')&&nx.classList.contains('me')===e.classList.contains('me'))return;const m=D.msgs[+e.dataset.i];if(!m)return;const d=new Date(m.t),t=document.createElement('span');t.className='ts';t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');e.classList.add('ls');e.append(t);const b=e.children[1],me=e.classList.contains('me'),place=()=>{const er=e.getBoundingClientRect(),br=b.getBoundingClientRect(),tr=t.getBoundingClientRect(),gap=3;t.style.left=(me?Math.max(0,br.left-er.left-tr.width-gap):Math.min(e.clientWidth-tr.width,br.right-er.left+gap))+'px';t.style.right='auto'};place();if(b.tagName==='IMG')b.addEventListener('load',place);if(b.querySelectorAll)b.querySelectorAll('img').forEach(im=>im.addEventListener('load',place))})}
 function joinB(){const rs=[...document.getElementById('list').children],plain=x=>x&&x.classList.contains('r')&&x.lastElementChild.classList.contains('bb');
 rs.forEach((e,i)=>{const pv=rs[i-1],j=plain(e)&&plain(pv)&&pv.classList.contains('me')===e.classList.contains('me');e.classList.toggle('jt',!!j);if(pv&&pv.classList)pv.classList.toggle('jb',!!j)})}
 
@@ -281,9 +294,36 @@ function drawInfo(){const B=$('bInfo');B.innerHTML='';const t=h('div','ihd'),a=a
   grp(B,[['对方昵称',D.S.name,()=>ask('对方昵称',D.S.name,v=>{D.S.name=v;save();drawInfo();render(false)})],['对方头像','',()=>a.click()],['对方 ID',D.S.id,()=>ask('对方 ID',D.S.id,v=>{D.S.id=v;save();drawInfo()})]]);
   grp(B,[['我的昵称',D.S.myName,()=>ask('我的昵称',D.S.myName,v=>{D.S.myName=v;save();drawInfo();render(false)})],['我的头像','',()=>pick(false,220,false,v=>{D.S.myAv=v[0];save();render(false);toast('已更换')})]]);
   grp(B,[['聊天背景',D.S.bg?'已设置':'默认',()=>pick(false,900,false,v=>{D.S.bg=v[0];save();drawInfo();render(false)})],...(D.S.bg?[['恢复默认背景','',()=>{D.S.bg='';save();drawInfo();render(false)}]]:[])]);
-  grp(B,[['字卡库',D.cards.length+' 张',openLib],['回复设置','',openSet]]);
+  grp(B,[['字卡库',D.cards.length+' 张',openLib],['回复设置','',openSet],['装扮','气泡 · 字体 · CSS',openDress]]);
   grp(B,[['清空聊天记录','',()=>conf('清空后无法恢复，字卡库不受影响。',()=>{D.msgs=[];gen++;typing=false;save();render();$('pgInfo').classList.remove('on')},'清空'),'dg']])}
 $('more').onclick=()=>{drawInfo();$('pgInfo').classList.add('on')};
+function getDress(){if(!D.appearance)D.appearance={me:'#000000',ta:'#e9e9e9',meText:'#ffffff',taText:'#111111',size:14.5,padX:13,padY:7,radius:17,font:'system',fontName:'',fontData:'',css:''};return D.appearance}
+function applyDress(){
+ const a=getDress();let st=$('dress-live-style');if(!st){st=h('style');st.id='dress-live-style';document.head.append(st)}
+ const family=a.fontData?'"ChatImportedFont"':(a.font==='serif'?'Georgia, "Songti SC", serif':a.font==='rounded'?'"Arial Rounded MT Bold", "PingFang SC", sans-serif':a.font==='mono'?'ui-monospace, monospace':'-apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif');
+ let css='@font-face{font-family:"ChatImportedFont";src:url("'+(a.fontData||'')+'")}';
+ css+=' .r.me .bb{background:'+a.me+';color:'+a.meText+'}.r.ta .bb{background:'+a.ta+';color:'+a.taText+'}.bb{font-size:'+a.size+'px;padding:'+a.padY+'px '+a.padX+'px;border-radius:'+a.radius+'px;font-family:'+family+'}';
+ if(a.css)css+='\n'+a.css;st.textContent=css;
+}
+function openDress(){const B=$('bDress'),a=getDress();B.innerHTML='';
+ const note=h('div','dress-note','装扮只影响文字气泡，不会改变转账卡片、图片、表情包或抉择卡片。设置会保存在当前设备。');B.append(note);
+ const preview=h('div','dress-preview'),pm=h('div','r me'),pmb=h('div','bb','这是一条我的消息'),pt=h('div','r ta'),ptb=h('div','bb','这是一条对方消息');pm.append(pmb);pt.append(ptb);preview.append(pm,pt);B.append(preview);
+ const group=(title)=>{const x=h('div','glb',title);x.style.cssText='padding:14px 16px 4px;font-size:13px;color:#777';B.append(x)};
+ const row=(label,control)=>{const r=h('div','dress-row');r.append(h('label','',label),control);B.append(r);return control};
+ const color=(label,key)=>{const i=h('input');i.type='color';i.value=a[key];i.oninput=()=>{a[key]=i.value;save();applyDress();pmb.style.background=a.me;pmb.style.color=a.meText;ptb.style.background=a.ta;ptb.style.color=a.taText};row(label,i)};
+ group('气泡颜色');color('我的气泡颜色','me');color('我的文字颜色','meText');color('对方气泡颜色','ta');color('对方文字颜色','taText');
+ group('气泡大小');
+ const range=(label,key,min,max,step,unit)=>{const wrap=h('div');wrap.style.cssText='display:flex;align-items:center;gap:8px;width:58%';const i=h('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=a[key];const v=h('span','',a[key]+unit);v.style.cssText='font-size:12px;color:#888;min-width:38px;text-align:right';i.oninput=()=>{a[key]=+i.value;v.textContent=i.value+unit;save();applyDress()};wrap.append(i,v);row(label,wrap)};
+ range('字体大小','size',12,22,.5,'px');range('左右内边距','padX',8,24,1,'px');range('上下内边距','padY',4,16,1,'px');range('气泡圆角','radius',4,28,1,'px');
+ group('字体');const sel=h('select');[['system','系统默认'],['serif','衬线字体'],['rounded','圆润字体'],['mono','等宽字体']].forEach(([v,l])=>{const o=h('option','',l);o.value=v;if(a.font===v)o.selected=true;sel.append(o)});sel.onchange=()=>{a.font=sel.value;save();applyDress()};row('字体样式',sel);
+ const frow=h('div','dress-row');frow.append(h('label','','导入 TTF 字体'));const fi=h('input');fi.type='file';fi.accept='.ttf,font/ttf';fi.style.maxWidth='62%';fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;if(!/\.ttf$/i.test(f.name)&&f.type!=='font/ttf'){toast('请选择 TTF 字体文件');return}if(f.size>5*1024*1024){toast('字体文件不能超过 5MB');return}const rd=new FileReader();rd.onload=()=>{a.fontData=String(rd.result);a.fontName=f.name;a.font='system';save();applyDress();toast('字体已导入')};rd.onerror=()=>toast('字体读取失败');rd.readAsDataURL(f)};frow.append(fi);B.append(frow);
+ const fontInfo=h('div','dress-font',a.fontData?'当前字体：'+(a.fontName||'已导入字体')+' · '+(a.fontData.length/1024|0)+' KB':'支持导入 .ttf 字体，单个文件最大 5MB。字体数据保存在本机浏览器中。');B.append(fontInfo);
+ if(a.fontData){const act=h('div','dress-action'),rm=h('button','','移除导入字体');rm.onclick=()=>{a.fontData='';a.fontName='';save();openDress();applyDress()};act.append(rm);B.append(act)}
+ group('自定义气泡 CSS');const help=h('div','dress-note','仅允许编辑 .bb、.r.me .bb、.r.ta .bb 三种气泡选择器；不会影响转账卡片或页面其他区域。示例：\n.bb { box-shadow: 0 2px 8px #0002; }');B.append(help);
+ const area=h('textarea','dress-area');area.spellcheck=false;area.placeholder='.bb {\n  box-shadow: 0 2px 8px #0002;\n}\n.r.me .bb {\n  border-radius: 18px;\n}';area.value=a.css||'';B.append(area);
+ const actions=h('div','dress-action'),apply=h('button','primary','应用 CSS'),reset=h('button','','清空 CSS');apply.onclick=()=>{const raw=area.value.trim();if(/@|url\s*\(|expression\s*\(|javascript:|<|>|\\\\/i.test(raw)){toast('CSS 包含不允许的内容');return}const re=/([^{}]+)\{([^{}]*)\}/g;let m,clean='',last=0;while((m=re.exec(raw))){const selector=m[1].trim();if(!['.bb','.r.me .bb','.r.ta .bb'].includes(selector)){toast('只支持 .bb、.r.me .bb、.r.ta .bb');return}if(!m[2].trim()){toast('CSS 规则不能为空');return}clean+=selector+'{'+m[2]+'}';last=re.lastIndex}if(raw&&(!clean||raw.replace(/\s/g,'')!==clean.replace(/\s/g,''))){toast('CSS 格式不正确');return}a.css=clean;save();applyDress();toast('气泡 CSS 已应用')};reset.onclick=()=>{a.css='';area.value='';save();applyDress();toast('已清空自定义 CSS')};actions.append(apply,reset);B.append(actions);
+ const foot=h('div','dress-action'),defaults=h('button','','恢复默认装扮');defaults.onclick=()=>{D.appearance={me:'#000000',ta:'#e9e9e9',meText:'#ffffff',taText:'#111111',size:14.5,padX:13,padY:7,radius:17,font:'system',fontName:'',fontData:'',css:''};save();applyDress();openDress();toast('已恢复默认装扮')};foot.append(defaults);B.append(foot);
+ applyDress();$('pgDress').classList.add('on')}
 function openSet(){const B=$('bSet');B.innerHTML='';const C=D.cfg,g=h('div','gp'),r=h('div','row nc'),sw=h('button','sw'+(C.auto?' on':''));r.append(h('span','','自动回复'),sw);sw.onclick=()=>{C.auto=!C.auto;sw.classList.toggle('on',C.auto);save()};g.append(r);
   let cur=g;const sl=(l,k,mn,mx,u,st)=>{const d=h('div','sl'),t=h('div'),v=h('span','',C[k]+u),i=h('input');i.type='range';i.min=mn;i.max=mx;i.step=st||1;i.value=C[k];i.oninput=()=>{C[k]=+i.value;v.textContent=i.value+u;save()};t.append(h('span','',l),v);d.append(t,i);cur.append(d)};
   sl('最快回复','minDelay',1,60,' 秒');sl('最慢回复','maxDelay',1,120,' 秒');sl('最少回几条','cardMin',1,10,' 条');sl('最多回几条','cardMax',1,10,' 条');sl('回表情包的概率','stickerProb',0,100,'%',5);sl('引用我的消息的概率','quoteProb',0,100,'%',5);B.append(g);
@@ -404,5 +444,5 @@ $('mm').addEventListener('click',e=>{if(e.target===$('mm'))$('mm').classList.rem
   L.addEventListener('scroll',()=>{clr();$('mm').classList.remove('on')},{passive:true});
   L.addEventListener('contextmenu',e=>{e.preventDefault();const r=e.target.closest('.r[data-i]');if(r&&!fired)open(r)});
   document.addEventListener('click',e=>{if(fired){fired=false;e.stopPropagation();e.preventDefault()}},true)})();
-(async()=>{D=(await dbGet())||def();D.cfg={...def().cfg,...D.cfg};if(!D._profileDefaultsRestored){D.S={...def().S};D._profileDefaultsRestored=true;await dbSet(D)}render();D.msgs.filter(m=>m.type==='pay'&&m.w==='m'&&m.pay.st==='wait').forEach(resolveXf);D.msgs.filter(m=>m.type==='pick'&&m.w==='m'&&!m.pk.done).forEach(autoAns)})();
+(async()=>{D=(await dbGet())||def();D.cfg={...def().cfg,...D.cfg};getDress();if(!D._profileDefaultsRestored){D.S={...def().S};D._profileDefaultsRestored=true;await dbSet(D)}applyDress();render();D.msgs.filter(m=>m.type==='pay'&&m.w==='m'&&m.pay.st==='wait').forEach(resolveXf);D.msgs.filter(m=>m.type==='pick'&&m.w==='m'&&!m.pk.done).forEach(autoAns)})();
 </script></body></html>
